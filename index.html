@@ -1344,9 +1344,11 @@ function talk(arr,i){lines=arr;li=i;story=true;$('talkBtn').hidden=false;showLin
 function txt(L){return typeof L.t==='function'?L.t():L.t;}
 function type(str){const el=$('talkText');clearInterval(typing);if(reduce){el.innerHTML=str;typing=null;return;}
   let i=0;el.textContent='';typing=setInterval(()=>{el.textContent=str.slice(0,++i);if(i>=str.length){clearInterval(typing);typing=null;}},26);}
+/* 퀴즈에서 넘어오면 이름·입주사를 미리 채워 둠 (?n=이름&c=입주사) */
+const PRE=(()=>{try{const q=new URLSearchParams(location.search);return {n:(q.get('n')||'').trim().slice(0,10),c:(q.get('c')||'').trim()};}catch(e){return {n:'',c:''};}})();
 function showLine(){
   const L=lines[li];$('talkErr').textContent='';$('nameBox').hidden=L.ask!=='name';$('talkBtn').textContent=L.btn||'다음';
-  if(L.ask==='name')$('nameIn').value=S.name||'';
+  if(L.ask==='name'){$('nameIn').value=S.name||PRE.n||'';const cs=$('cmpIn'),want=S.company||PRE.c;if(want&&[...cs.options].some(o=>o.value===want))cs.value=want;}
   type(txt(L));gesture(L.g||'wave',!!L.think);
   if(L.act==='in')introQ=introQ.then(introIn);else if(L.act==='think')introQ=introQ.then(introThink);else if(L.act==='out')introQ=introQ.then(introOut);
 }
