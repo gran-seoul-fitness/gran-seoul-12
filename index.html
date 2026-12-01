@@ -8,7 +8,7 @@
   window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
   (function(){var live=/github\.io$/.test(location.hostname)&&!/[?&#]demo|[?&#]test/.test(location.search+location.hash)&&sessionStorage.getItem('gsf-demo')!=='1';
     if(!window.GA_ID||!live)return;var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+window.GA_ID;document.head.appendChild(sc);
-    gtag('js',new Date());gtag('config',window.GA_ID);})();
+    gtag('js',new Date());gtag('config',window.GA_ID,/[?&]ga_debug/.test(location.search)?{debug_mode:true}:{});})();
   function track(name,params){try{gtag('event',name,params||{})}catch(e){}}
   function trackCompany(co){try{if(co)gtag('set','user_properties',{company:co})}catch(e){}}
 </script>
