@@ -8,7 +8,13 @@
   window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
   (function(){var live=/github\.io$/.test(location.hostname)&&!/[?&#]demo|[?&#]test/.test(location.search+location.hash)&&sessionStorage.getItem('gsf-demo')!=='1';
     if(!window.GA_ID||!live)return;var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+window.GA_ID;document.head.appendChild(sc);
-    gtag('js',new Date());gtag('config',window.GA_ID,/[?&]ga_debug/.test(location.search)?{debug_mode:true}:{});})();
+    gtag('js',new Date());
+    /* 퀴즈에서 넘어올 때 주소에 붙는 이름·입주사(?n=&c=)는 GA로 보내지 않아요 → 주소는 물음표 앞까지만 */
+    var fromQuiz=/[?&]n=/.test(location.search);
+    var cfg={page_location:location.origin+location.pathname,page_referrer:fromQuiz?'quiz':document.referrer};
+    if(/[?&]ga_debug/.test(location.search))cfg.debug_mode=true;
+    gtag('config',window.GA_ID,cfg);
+    if(fromQuiz)gtag('event','from_quiz');})();
   function track(name,params){try{gtag('event',name,params||{})}catch(e){}}
   function trackCompany(co){try{if(co)gtag('set','user_properties',{company:co})}catch(e){}}
 </script>
@@ -1358,6 +1364,8 @@ function type(str){const el=$('talkText');clearInterval(typing);if(reduce){el.in
 /* 퀴즈에서 넘어오면 이름·입주사를 미리 채워 둠 (?n=이름&c=입주사) */
 if(S.company)trackCompany(S.company);
 const PRE=(()=>{try{const q=new URLSearchParams(location.search);return {n:(q.get('n')||'').trim().slice(0,10),c:(q.get('c')||'').trim()};}catch(e){return {n:'',c:''};}})();
+/* 이름·입주사를 읽은 뒤 주소창에서는 지워요 (공유·캡처 때 이름이 보이지 않게) */
+try{if(PRE.n||PRE.c){const u=new URL(location.href);u.searchParams.delete('n');u.searchParams.delete('c');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}}catch(e){}
 function showLine(){
   const L=lines[li];$('talkErr').textContent='';$('nameBox').hidden=L.ask!=='name';$('talkBtn').textContent=L.btn||'다음';
   if(L.ask==='name'){$('nameIn').value=S.name||PRE.n||'';const cs=$('cmpIn'),want=S.company||PRE.c;if(want&&[...cs.options].some(o=>o.value===want))cs.value=want;}
