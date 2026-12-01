@@ -2,6 +2,17 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<!-- Google Analytics (GA4): 12월 파이널 건강 챌린지 -->
+<script>
+  window.GA_ID='G-0W971JK007';  /* 11월과 같은 GA4 속성 — 12월 기간으로 보면 12월 사이트 기록만 보여요 */
+  window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+  (function(){var live=/github\.io$/.test(location.hostname)&&!/[?&#]demo|[?&#]test/.test(location.search+location.hash)&&sessionStorage.getItem('gsf-demo')!=='1';
+    if(!window.GA_ID||!live)return;var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+window.GA_ID;document.head.appendChild(sc);
+    gtag('js',new Date());gtag('config',window.GA_ID);})();
+  function track(name,params){try{gtag('event',name,params||{})}catch(e){}}
+  function trackCompany(co){try{if(co)gtag('set','user_properties',{company:co})}catch(e){}}
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>12월 파이널 건강 챌린지</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1345,6 +1356,7 @@ function txt(L){return typeof L.t==='function'?L.t():L.t;}
 function type(str){const el=$('talkText');clearInterval(typing);if(reduce){el.innerHTML=str;typing=null;return;}
   let i=0;el.textContent='';typing=setInterval(()=>{el.textContent=str.slice(0,++i);if(i>=str.length){clearInterval(typing);typing=null;}},26);}
 /* 퀴즈에서 넘어오면 이름·입주사를 미리 채워 둠 (?n=이름&c=입주사) */
+if(S.company)trackCompany(S.company);
 const PRE=(()=>{try{const q=new URLSearchParams(location.search);return {n:(q.get('n')||'').trim().slice(0,10),c:(q.get('c')||'').trim()};}catch(e){return {n:'',c:''};}})();
 function showLine(){
   const L=lines[li];$('talkErr').textContent='';$('nameBox').hidden=L.ask!=='name';$('talkBtn').textContent=L.btn||'다음';
@@ -1355,7 +1367,7 @@ function showLine(){
 $('talkBtn').addEventListener('click',()=>{
   const L=lines[li];
   if(typing){clearInterval(typing);typing=null;$('talkText').textContent=txt(L);return;}
-  if(L.ask==='name'){const v=$('nameIn').value.trim(),c=$('cmpIn').value;if(!v){$('talkErr').textContent='이름을 한 글자 이상 적어 주세요.';$('nameIn').focus();return;}if(!c){$('talkErr').textContent='입주사를 골라 주세요.';$('cmpIn').focus();return;}S.name=v;S.company=c;save();}
+  if(L.ask==='name'){const v=$('nameIn').value.trim(),c=$('cmpIn').value;if(!v){$('talkErr').textContent='이름을 한 글자 이상 적어 주세요.';$('nameIn').focus();return;}if(!c){$('talkErr').textContent='입주사를 골라 주세요.';$('cmpIn').focus();return;}S.name=v;S.company=c;save();trackCompany(c);track('challenge_join',{company:c,from_quiz:PRE.n?'yes':'no'});}
   if(L.end==='door'){introQ=introQ.then(introOut);preloadHouse();gesture('wave');toScene('door');talk(DOOR,0);return;}
   if(L.end==='open'){openDoor();return;}
   li++;showLine();
@@ -1405,7 +1417,8 @@ async function putOn(){await play(['up20','up40','up60','up80','up100'],n=>n==='
 async function takeOff(){await play(['dn20','dn40','dn60','dn80'],90);gl.style.opacity=0;arm.src=IMG.up100;await wait(220);await play(['up80','up60','up40','up20','rest'],95);}
 async function pushUp(){await glassesY(14,260);await play(['p35','p70','p100'],95);await glassesY(-6,180);await wait(220);await play(['p70','p35','rest'],95);await glassesY(0,300);}
 let busy=false,wearing=false,firstTalk=false;
-async function secretTalk(first){
+async function secretTalk(first){track('secret_talk',{first:first?'yes':'no'});
+  track('secret_talk',{first:first?'yes':'no'});
   if(busy||wearing)return;busy=true;firstTalk=first;
   const bal=S.pts-(S.spent||0),row=(v,t,ok)=>'<li'+(ok?' class="ok"':'')+'><b>'+v+'</b><span>'+t+'</span></li>';
   $('secH').textContent=first?'흠흠, 작전은 간단하다네.':'흠흠, 지금 상황을 보세나.';
@@ -1491,7 +1504,7 @@ function renderFortune(){
       tc.classList.add('rise');await wait(900);}
     tc.classList.add('flip');await wait(reduce?0:1100);
     b.remove();$('fx').classList.add('open');tc.classList.add('big');await wait(reduce?0:1000);
-    mark('fortune');save();gain(DAY_FORT,'오늘의 운세가 나왔구먼. 좋은 하루 보내게!');
+    mark('fortune');save();track('fortune_open',{sign:SIGNS[S.sign]?SIGNS[S.sign][0]:''});gain(DAY_FORT,'오늘의 운세가 나왔구먼. 좋은 하루 보내게!');
   });
 }
 
@@ -1565,7 +1578,7 @@ function renderCookie(){
   $('cookieToday').textContent=found?'오늘의 쿠키는 이미 뺏었어요. 내일 또 숨길 거래요.':'오늘의 쿠키가 산타의 집 어딘가에 숨어 있어요';
 }
 $('hcookie').addEventListener('click',e=>{e.stopPropagation();
-  if(did('cookie'))return;mark('cookie');S.jar++;save();$('hcookie').hidden=true;const lv=huntLv();gain(DAY_COOKIE,lv>=3?'어떻게 찾았는가?! 꽤 꼭꼭 숨겼는데… 내일은 더 깊이 숨기겠네!':lv===2?'허허, 눈썰미가 좋구먼. 다음엔 더 잘 숨기겠네.':'아이고, 내 쿠키…! 알겠네, 오늘도 참아 보지.');});
+  if(did('cookie'))return;mark('cookie');track('cookie_found',{level:huntLv()});S.jar++;save();$('hcookie').hidden=true;const lv=huntLv();gain(DAY_COOKIE,lv>=3?'어떻게 찾았는가?! 꽤 꼭꼭 숨겼는데… 내일은 더 깊이 숨기겠네!':lv===2?'허허, 눈썰미가 좋구먼. 다음엔 더 잘 숨기겠네.':'아이고, 내 쿠키…! 알겠네, 오늘도 참아 보지.');});
 
 $('huntBtn').addEventListener('click',()=>{if(did('cookie'))return;if(scene!=='room'){toScene('room');}
   window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});});
@@ -1578,7 +1591,7 @@ function openGift(){
     const r=Math.random(),cookie=r<.1,amt=cookie?10:r<.45?10:r<.8?15:20;
     const reveal=()=>{g.hidden=true;
       $('prize').innerHTML=cookie?'<img loading="lazy" src="assets/cookie.webp" alt=""><div class="amt">+10P</div><p>앗, 산타가 상자에도 쿠키를 숨겨놨네요! 몰수!</p>':'<div class="amt">+'+amt+'P</div><p>'+(amt>=20?'대박! 최고 선물이에요':'보너스 포인트를 받았어요')+'</p>';
-      if(cookie)S.jar++;mark('gift');gain(amt,cookie?'허허, 거기 숨긴 것까지 찾아냈구먼.':'+'+amt+'P 선물이라네. 오늘도 수고했네.');$('cl').hidden=false;$('cl').focus();};
+      if(cookie)S.jar++;mark('gift');track('gift_open',{points:amt,cookie:cookie?'yes':'no'});gain(amt,cookie?'허허, 거기 숨긴 것까지 찾아냈구먼.':'+'+amt+'P 선물이라네. 오늘도 수고했네.');$('cl').hidden=false;$('cl').focus();};
     if(reduce){reveal();return;}
     g.classList.add('shake');setTimeout(()=>{g.classList.remove('shake');g.classList.add('open');setTimeout(reveal,450);},1000);
   });
@@ -1599,7 +1612,7 @@ const imgs={},SF={};let gameImgs=false;
 function loadGameImgs(){if(gameImgs)return;gameImgs=true;[['gift','gift'],['cookie','cookie']].forEach(([k,f])=>{imgs[k]=new Image();imgs[k].src='assets/'+f+'.webp';});
  [['wave',8],['shock',6],['cross',6],['pat',8]].forEach(([n,c])=>{SF[n]=Array.from({length:c},(_,i)=>{const im=new Image();im.src='assets/g_'+n+i+'.webp';return im;});});}
 addEventListener('load',()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(loadGameImgs),6000));
-$('gameBtn').addEventListener('click',()=>{loadGameImgs();
+$('gameBtn').addEventListener('click',()=>{loadGameImgs();track('game_open');
   openSheet('<h2 id="sheetTitle">쿠키 피하기</h2><p>산타를 좌우로 끌어서 선물은 받고 쿠키는 피하세요.</p><div class="game-wrap" id="gw"><canvas id="gc" aria-label="쿠키 피하기 게임 화면"></canvas><div class="hud"><span id="gScore">선물 0</span><span id="gBest">최고 '+(S.best||0)+'</span><span id="gTime">30</span></div><div class="game-over" id="gStart"><b>준비됐나요?</b><span>쿠키에 한 번만 닿아도 끝나요.<br>리본 단 가짜 선물도 조심하세요!</span><button class="btn" type="button" id="gGo">시작</button></div></div><button class="close" type="button" id="cl">닫기</button>');
   const cv=$('gc'),gw=$('gw'),ctx=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);
   const W=gw.clientWidth,H=380;cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
@@ -1623,6 +1636,7 @@ $('gameBtn').addEventListener('click',()=>{loadGameImgs();
   function end(reason){running=false;cancelAnimationFrame(raf);mark('game');save();render();
     const cnt0=score+(gold?5:0);if(cnt0>(S.best||0)){S.best=cnt0;save();}
     const cnt=score+(gold?5:0),tp=tierPts(cnt),got=S.days[today+':gamepts']||0,earn=Math.max(0,tp-got);if(earn){S.days[today+':gamepts']=tp;save();}
+    track('game_end',{gifts:cnt,golden:gold?'yes':'no',reason:reason});
     const o=document.createElement('div');o.className='game-over';
     o.innerHTML='<b>'+(reason==='cookie'?'앗, 쿠키를 먹어 버렸다네…':'시간 끝!')+'</b><span>선물 '+cnt+'개'+(gold?' · 황금 선물 포함!':'')+' · 최고 '+(S.best||0)+'개</span><span>'+(()=>{const now=Math.max(got,tp),left=DAY_GAME-now,nx=TIERS.slice().reverse().find(([c,p])=>p>now);return (earn?'<em class="gearn">+'+earn+'P 받았어요!</em>':'')+'오늘 '+now+'P / '+DAY_GAME+'P 받음'+(left>0?' · 선물 '+nx[0]+'개 모으면 +'+(nx[1]-now)+'P 더':' · 포인트는 내일 다시!');})()+'</span><button class="btn" type="button" id="gAgain">닫기</button>';
     gw.appendChild(o);if(earn)gain(earn,gold?'황금 선물이라니! 오늘 운이 좋구먼.':reason==='cookie'?'에잇, 쿠키 하나에 넘어가 버렸구먼. 그래도 선물 '+cnt+'개라네.':'선물을 '+cnt+'개나 받았구먼. 쿠키도 잘 피했네.');
@@ -1706,7 +1720,7 @@ const bg=$('sheetBg'),sheet=$('sheet');
 function openSheet(h){sheet.innerHTML=h;bg.classList.add('open');const f=sheet.querySelector('button');if(f)f.focus();}
 function closeSheet(){bg.classList.remove('open');if(pendEnd){pendEnd=false;setTimeout(ending,500);}}
 let pendEnd=false;
-async function ending(){if(chimBusy)return;toScene('building');window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});gesture('point');
+async function ending(){if(chimBusy)return;track('chimney_success',{work_count:S.work});toScene('building');window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});gesture('point');
   say('드디어 그날이 왔구먼. 자네 덕에 배가 쏙 들어갔다네. 이번엔 들어가 보겠네!');await wait(1800);await chimney(1,true,false);}
 bg.addEventListener('click',e=>{if(e.target===bg){closeSheet();checkDiet();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
@@ -2248,6 +2262,7 @@ const rdT=()=>{try{return JSON.parse(localStorage.getItem(TKEY)||'{}')}catch(e){
 function keepThumb(id,src){const im=new Image();im.onload=()=>{const k=Math.min(1,520/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const t=rdT();t[id]=c.toDataURL('image/jpeg',.72);try{localStorage.setItem(TKEY,JSON.stringify(t))}catch(e){}};im.src=src;}
 /* 완료한 서랍 다시 보기 */
 function viewMission(i){
+  track('mission_review',{mission_id:MISSIONS[i].id});
   const m=MISSIONS[i],d=doneM()[m.id]||{},v=d.v&&m.v[d.v]?d.v:Object.keys(m.v)[0],ph=rdT()[m.id];
   const ov=document.createElement('div');ov.className='mov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',m.n+' 인증 기록');
   const dd=d.d&&/^\d{4}-\d{2}-\d{2}$/.test(d.d)?(+d.d.slice(5,7))+'월 '+(+d.d.slice(8))+'일':'';
@@ -2275,6 +2290,7 @@ function openMissions(){
   $('cl').addEventListener('click',closeSheet);
 }
 function openMission(i,from){
+  track('mission_open',{mission_id:MISSIONS[i].id,mission_name:MISSIONS[i].n});
   const m=MISSIONS[i],vs=Object.keys(m.v);let variant=vs[0],parts=new Set([m.part]),photo=null;
   const ov=document.createElement('div');ov.className='mov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',m.n+' 미션');
   ov.innerHTML='<div class="mpop" id="mform"><div class="mhead"><span class="mno">'+(i+1)+'</span><div><small>Advent No.'+String(i+1).padStart(2,'0')+' · '+m.n+'</small><h3 id="mName">'+m.v[variant]+'</h3><p class="rep">'+(m.rep||'12회 × 3세트')+'</p></div></div><div class="mhow"><div class="mgear" id="mGear">'+figSVG(m.id,variant)+'</div><ol id="mSteps">'+stepsOf(m.id,variant).map(t=>'<li>'+t+'</li>').join('')+'</ol></div><p class="mcue">포인트 · '+m.cue+'</p>'
@@ -2299,6 +2315,7 @@ function openMission(i,from){
     if(cmpSel)S.company=cmpSel.value;
     mark('work');S.work++;doneM()[m.id]={v:variant,d:today};parts.forEach(c=>S.cats[c]=(S.cats[c]||0)+1);save();
     sendSheet({action:'stamp',missionId:m.id,title:m.v[variant],variant,parts:[...parts],photo});
+    track('mission_complete',{mission_id:m.id,mission_name:m.n,variant:variant,work_count:S.work,company:S.company||''});
     if(photo)keepThumb(m.id,photo);doneM()[m.id].p=[...parts];save();
     ov.classList.add('m-stamped');setTimeout(()=>{ov.remove();closeSheet();gain(WP,m.n+' 미션을 마쳤구먼. 배가 조금 들어간 것 같다네.');setTimeout(openGift,500);},reduce?0:1100);});
   setTimeout(()=>{const f=ov.querySelector('.vt, #mFile');if(f)f.focus({preventScroll:true});},reduce?0:2000);
@@ -2315,7 +2332,7 @@ function redeem(kind){
     d.addEventListener('click',()=>{S.spent+=cost;S.redeem.book=today;S.redeem.bookKey=S.redeem.bookKey||(Date.now()+'-'+Math.random().toString(36).slice(2,8));save();
       sendSheet({action:'redeem',reward:'비법서',points:cost});render();showBookCode();});
     $('cl').addEventListener('click',closeSheet);return;}
-  $('doRedeem').addEventListener('click',()=>{S.spent+=cost;S.redeem[kind]=today;save();sendSheet({action:'redeem',reward:kind==='reward'?'해비치 어메니티':'비법서',points:cost});closeSheet();render();
+  $('doRedeem').addEventListener('click',()=>{track('redeem',{reward:kind==='reward'?'amenity':'book',points:cost,company:S.company||''});S.spent+=cost;S.redeem[kind]=today;save();sendSheet({action:'redeem',reward:kind==='reward'?'해비치 어메니티':'비법서',points:cost});closeSheet();render();
     say(kind==='reward'?(S.redeem.book?'허허, 어메니티까지 받았구먼! 자네가 올해의 운동왕이라네.':'해비치 어메니티를 골랐구먼! 포인트를 다시 500P 모으면 내 비법서도 받을 수 있다네.'):(S.redeem.reward?'쉿, 내 시크릿 선물이라네. 새해부터는 이 책과 함께 혼자서도 잘 해낼 걸세. 허허!':'내 시크릿 비법서를 골랐구먼! 새해엔 이 책이 자네 코치일세. 포인트를 다시 1,000P 모으면 해비치 어메니티도 받을 수 있다네.'));});
   $('cl').addEventListener('click',closeSheet);
 }
@@ -2330,12 +2347,13 @@ async function getBookCode(){if(S.redeem.bookCode)return S.redeem.bookCode;
   if(!r||!r.ok||!/^SANTA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(r.code||''))throw new Error(r&&r.err||'bad');
   S.redeem.bookCode=r.code;save();return r.code;}
 async function showBookCode(){
+  track('book_code_view');
   openSheet('<img loading="lazy" class="sheet-hero" src="assets/book.webp" alt="" style="border-radius:18px"><h2 id="sheetTitle">산타의 운동 비법서 코드</h2><p id="bcMsg">산타가 코드를 꺼내는 중이라네…</p><div class="bcode" id="bcBox" hidden><strong id="bcCode"></strong><button type="button" id="bcCopy">코드 복사</button></div><a class="btn bcgo" id="bcGo" href="'+BOOK_SITE+'" target="_blank" rel="noopener" hidden>비법서 열러 가기 →</a><p class="bcnote" id="bcNote" hidden>비법서 첫 화면에 코드를 붙여 넣으면 열려요.<br>처음 연 휴대폰 1대에서만 쓸 수 있어요.</p><button class="close" type="button" id="cl">닫기</button>');
   $('cl').addEventListener('click',closeSheet);
   try{const c=await getBookCode();if(!$('bcCode'))return;
     $('bcMsg').textContent=(DEMO||TEST)?'테스트 화면이라 예시 코드예요.':'자네만의 코드라네. 잃어버리면 여기서 다시 볼 수 있다네.';
-    $('bcCode').textContent=c;$('bcBox').hidden=false;$('bcNote').hidden=false;const go=$('bcGo');go.hidden=false;go.href=BOOK_SITE+'#code='+c;
-    $('bcCopy').addEventListener('click',async()=>{let ok=false;try{await navigator.clipboard.writeText(c);ok=true;}catch(e){const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy');}catch(_){}t.remove();}
+    $('bcCode').textContent=c;$('bcBox').hidden=false;$('bcNote').hidden=false;const go=$('bcGo');go.hidden=false;go.href=BOOK_SITE+'#code='+c;go.addEventListener('click',()=>track('book_site_open'));
+    $('bcCopy').addEventListener('click',async()=>{track('book_code_copy');let ok=false;try{await navigator.clipboard.writeText(c);ok=true;}catch(e){const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy');}catch(_){}t.remove();}
       $('bcCopy').textContent=ok?'복사했어요 ✓':'길게 눌러 복사';});
     say('내 비법서 코드라네. 새해엔 이 책이 자네 코치일세. 허허!');}
   catch(e){if(!$('bcMsg'))return;$('bcMsg').innerHTML='코드를 받아오지 못했어요. 잠시 뒤 다시 눌러 주세요.<br>계속 안 되면 데스크에 말해 주세요.';
@@ -2345,7 +2363,7 @@ async function showBookCode(){
 /* 책(비법서 살짝 보기)을 누르면: 비법서 저장소의 앱 미리보기 팝업 그대로 */
 let sbpLoad=null;
 function loadSBP(){return sbpLoad||(sbpLoad=new Promise((ok,no)=>{if(window.openSantaPreview)return ok();const sc=document.createElement('script');sc.src=BOOK_SITE+'preview/santa-preview.js';sc.onload=ok;sc.onerror=()=>{sbpLoad=null;no();};document.head.appendChild(sc);}));}
-$('peekBtn').addEventListener('click',async()=>{const bal=S.pts-(S.spent||0),gotB=!!(S.redeem&&S.redeem.book);
+$('peekBtn').addEventListener('click',async()=>{track('book_preview');const bal=S.pts-(S.spent||0),gotB=!!(S.redeem&&S.redeem.book);
   try{await loadSBP();}catch(e){oldPeek();return;}
   openSantaPreview({points:gotB?undefined:bal,onExchange:()=>{if(gotB){showBookCode();return;}
     if(S.work<NEED){say('운동 인증 '+NEED+'회를 채우면 바로 바꿔 주겠네. 지금 '+S.work+'회라네.');return;}redeem('book');}});});
@@ -2477,6 +2495,7 @@ async function chimney(p,ok,intro){
   if(!intro)gesture(p<.3?'patsad':p<.7?'shy':'cross');
 }
 $('tryBtn').addEventListener('click',async()=>{
+  track('chimney_try',{points:S.pts-(S.spent||0),work_count:S.work});
   toScene('building');gesture('point');window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});say('자, 그랑서울 피트니스 굴뚝이라네. 들어가 보겠네!');
   await wait(900);await chimney(Math.min(S.pts/GOAL,1),done(),false);
 });
