@@ -1418,7 +1418,6 @@ async function takeOff(){await play(['dn20','dn40','dn60','dn80'],90);gl.style.o
 async function pushUp(){await glassesY(14,260);await play(['p35','p70','p100'],95);await glassesY(-6,180);await wait(220);await play(['p70','p35','rest'],95);await glassesY(0,300);}
 let busy=false,wearing=false,firstTalk=false;
 async function secretTalk(first){track('secret_talk',{first:first?'yes':'no'});
-  track('secret_talk',{first:first?'yes':'no'});
   if(busy||wearing)return;busy=true;firstTalk=first;
   const bal=S.pts-(S.spent||0),row=(v,t,ok)=>'<li'+(ok?' class="ok"':'')+'><b>'+v+'</b><span>'+t+'</span></li>';
   $('secH').textContent=first?'흠흠, 작전은 간단하다네.':'흠흠, 지금 상황을 보세나.';
