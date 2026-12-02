@@ -2334,7 +2334,9 @@ $('boxBtn').addEventListener('click',openMissions);
 /* ---------- 데스크 교환 ---------- */
 function redeem(kind){
   const cost=kind==='reward'?GOAL:BOOK,title=kind==='reward'?'해비치 어메니티 교환':'산타의 운동 비법서 교환';
-  const bal=S.pts-S.spent;if(bal<cost||S.work<NEED)return;
+  const bal=S.pts-S.spent;if(bal<cost||S.work<NEED){
+    openSheet('<img loading="lazy" class="sheet-hero" src="assets/'+(kind==='reward'?'ic_trophy':'book')+'.webp" alt=""'+(kind==='book'?' style="border-radius:18px"':'')+'><h2 id="sheetTitle">'+(S.work<NEED?'운동 인증 '+(NEED-S.work)+'회만 더!':'포인트가 '+(cost-bal).toLocaleString('ko-KR')+'P 모자라요')+'</h2><p>'+(S.work<NEED?'교환하려면 운동 인증 <b>'+NEED+'회</b>가 필요해요.<br>지금 <b>'+S.work+'회</b>예요. 포인트는 그대로 남아 있어요.':'조금만 더 모으면 바꿔 줄 수 있다네.')+'</p><button class="close" type="button" id="cl">알겠어요</button>');
+    $('cl').addEventListener('click',closeSheet);return;}
   openSheet('<img loading="lazy" class="sheet-hero" src="assets/'+(kind==='reward'?'ic_trophy':'book')+'.webp" alt=""'+(kind==='book'?' style="border-radius:18px"':'')+'><h2 id="sheetTitle">'+title+'</h2><p>데스크 직원에게 이 화면을 보여주세요.</p><div class="ticket"><div><b>'+nm()+'</b><span>'+today+'</span></div><div><strong>'+cost.toLocaleString('ko-KR')+'P</strong><span>사용 예정 · 남는 포인트 '+(bal-cost).toLocaleString('ko-KR')+'P</span></div></div><button class="btn gold" type="button" id="doRedeem">직원 확인 완료</button><button class="close" type="button" id="cl">나중에 할게요</button>');
   if(kind==='book'){const d=$('doRedeem');d.textContent='500P 쓰고 비법서 코드 받기';d.previousElementSibling.previousElementSibling.textContent='교환하면 바로 비법서를 여는 코드가 나와요.';
     d.addEventListener('click',()=>{S.spent+=cost;S.redeem.book=today;S.redeem.bookKey=S.redeem.bookKey||(Date.now()+'-'+Math.random().toString(36).slice(2,8));save();
@@ -2373,8 +2375,8 @@ let sbpLoad=null;
 function loadSBP(){return sbpLoad||(sbpLoad=new Promise((ok,no)=>{if(window.openSantaPreview)return ok();const sc=document.createElement('script');sc.src=BOOK_SITE+'preview/santa-preview.js';sc.onload=ok;sc.onerror=()=>{sbpLoad=null;no();};document.head.appendChild(sc);}));}
 $('peekBtn').addEventListener('click',async()=>{track('book_preview');logPreview();const bal=S.pts-(S.spent||0),gotB=!!(S.redeem&&S.redeem.book);
   try{await loadSBP();}catch(e){oldPeek();return;}
-  openSantaPreview({points:gotB?undefined:bal,onExchange:()=>{if(gotB){showBookCode();return;}
-    if(S.work<NEED){say('운동 인증 '+NEED+'회를 채우면 바로 바꿔 주겠네. 지금 '+S.work+'회라네.');return;}redeem('book');}});});
+  openSantaPreview({points:gotB?undefined:bal,lock:(!gotB&&bal>=BOOK&&S.work<NEED)?'운동 인증 '+(NEED-S.work)+'회 더 하면 교환돼요':'',onExchange:()=>{if(gotB){showBookCode();return;}
+    redeem('book');}});});
 function oldPeek(){
   const bal=S.pts-(S.spent||0),gotB=!!(S.redeem&&S.redeem.book),okW=S.work>=NEED,can=!gotB&&bal>=BOOK&&okW;
   const st=gotB?'이미 교환했어요. 데스크에서 받아 가세요!':bal<BOOK?'500P까지 '+(BOOK-bal).toLocaleString('ko-KR')+'P 남았어요':!okW?'운동 인증 '+(NEED-S.work)+'회만 더 하면 교환할 수 있어요':'지금 교환할 수 있어요!';
